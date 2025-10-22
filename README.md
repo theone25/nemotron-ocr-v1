@@ -5,7 +5,7 @@ license_link: >-
   https://www.nvidia.com/en-us/agreements/enterprise-software/nvidia-open-model-license/
 language:
 - en
-pipeline_tag: Image-to-Text
+pipeline_tag: image-to-text
 arxiv: None
 tags:
 - image
