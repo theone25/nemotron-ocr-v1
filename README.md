@@ -37,7 +37,7 @@ This model is ready for commercial use.
 
 ### **License/Terms of use**
 
-The use of this model is governed by the [NVIDIA Open Model License Agreement](https://www.nvidia.com/en-us/agreements/enterprise-software/nvidia-open-model-license/).
+The use of this model is governed by the [NVIDIA Open Model License Agreement](https://www.nvidia.com/en-us/agreements/enterprise-software/nvidia-open-model-license/) and the use of the post-processing scripts are licensed under [Apache 2.0](https://www.apache.org/licenses/LICENSE-2.0.txt).
 
 **You are responsible for ensuring that your use of NVIDIA provided models complies with all applicable laws.**
 
@@ -50,8 +50,6 @@ The use of this model is governed by the [NVIDIA Open Model License Agreement](h
 - Oliver Holworthy
 - Edward Kim
 - Even Oldridge
-
-Correspondence to Mike Ranzinger (mranzinger@nvidia.com) and Bo Liu (boli@nvidia.com)
 
 ### Deployment Geography
 
@@ -296,13 +294,11 @@ The model demonstrates robust performance on complex layouts, noisy backgrounds,
 **Acceleration Engine:** TensorRT, PyTorch<br>
 **Test Hardware:** H100 PCIe/SXM, A100 PCIe/SXM, L40s, L4, and A10G<br> -->
 
-## **Ethical Considerations**
+## Ethical Considerations
 
-NVIDIA believes Trustworthy AI is a shared responsibility and we have established policies and practices to enable development for a wide array of AI applications. When downloaded or used in accordance with our terms of service, developers should work with their supporting model team to ensure this model meets requirements for the relevant industry and use case, and address unforeseen product misuse.
+NVIDIA believes Trustworthy AI is a shared responsibility and we have established policies and practices to enable development for a wide array of AI applications. When downloaded or used in accordance with our terms of service, developers should work with their internal model team to ensure this model meets requirements for the relevant industry and use case and addresses unforeseen product misuse.
 
-For more detailed information on ethical considerations for this model, see the Model Card++ tab for the Explainability, Bias, Safety & Security, and Privacy subcards.
-
-Please report model quality, risk, security vulnerabilities or NVIDIA AI Concerns [here](https://www.nvidia.com/en-us/support/submit-security-vulnerability/).
+**For more detailed information on ethical considerations for this model**, please see the Model Card++ [Explainability](explainability.md), [Bias](bias.md), [Safety & Security](safety-security.md), and [Privacy](privacy.md) Subcards.
 
 ## Bias
 
@@ -326,8 +322,7 @@ Please report model quality, risk, security vulnerabilities or NVIDIA AI Concern
 | Verified to have met prescribed NVIDIA quality standards: | Yes |
 | Performance Metrics: | Accuracy (e.g., character error rate), throughput, and latency. |
 | Potential Known Risks: | The model may not always extract or transcribe all text with perfect accuracy, particularly in cases of poor image quality or highly stylized fonts. |
-| Licensing & Terms of Use: | GOVERNING TERMS: The NIM container is governed by the [NVIDIA Software and Model Evaluation License](https://www.nvidia.com/en-us/agreements/enterprise-software/nvidia-software-and-model-evaluation-license/). Model License: [NVIDIA Software and Model Evaluation License](https://www.nvidia.com/en-us/agreements/enterprise-software/nvidia-software-and-model-evaluation-license/). |
-
+| Licensing & Terms of Use: | Use of this model is governed by the [NVIDIA Open Model License Agreement](https://www.nvidia.com/en-us/agreements/enterprise-software/nvidia-open-model-license/) and the [Apache 2.0 License](https://www.apache.org/licenses/LICENSE-2.0.txt). |
 
 
 ## Privacy
