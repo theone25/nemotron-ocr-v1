@@ -41,8 +41,6 @@ We are excited to announce the open sourcing of this commercial model. For users
 
 The use of this model is governed by the [NVIDIA Open Model License Agreement](https://www.nvidia.com/en-us/agreements/enterprise-software/nvidia-open-model-license/) and the use of the post-processing scripts are licensed under [Apache 2.0](https://www.apache.org/licenses/LICENSE-2.0.txt).
 
-**You are responsible for ensuring that your use of NVIDIA provided models complies with all applicable laws.**
-
 ### Team
 
 - Mike Ranzinger
