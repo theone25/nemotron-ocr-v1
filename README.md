@@ -35,7 +35,7 @@ The Nemotron OCR v1 model is part of the NVIDIA NeMo Retriever collection of NIM
 
 This model is ready for commercial use.
 
-We are excited to announce the open sourcing of this commercial model. For users interested in deploying this model in production environments, it is also available via the model API in NVIDIA Inference Microservices (NIM) at [nemotron-ocr-v1](https://build.nvidia.com/nvidia/nemotron-ocr-v1).
+We are excited to announce the open sourcing of this commercial model. For users interested in deploying this model in production environments, it is also available via the model API in NVIDIA Inference Microservices (NIM) at [nemotron-ocr-v1](https://build.nvidia.com/nvidia/nemoretriever-ocr-v1).
 
 ### **License/Terms of use**
 
