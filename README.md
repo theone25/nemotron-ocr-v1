@@ -35,7 +35,7 @@ The NeMo Retriever OCR v1 model is part of the NVIDIA NeMo Retriever collection 
 
 This model is ready for commercial use.
 
-We are excited to announce the open sourcing of this commercial model. For users interested in deploying this model in production environments, it is also available via the model API in NVIDIA Inference Microservices (NIM) at [nemoretriever-ocr-v1](https://build.nvidia.com/nvidia/nemoretriever-ocr-v1).
+We are excited to announce the open sourcing of this commercial model. For users interested in deploying this model in production environments, it is also available via the model API in NVIDIA Inference Microservices (NIM) at [nemotron-ocr-v1](https://build.nvidia.com/nvidia/nemotron-ocr-v1).
 
 ### **License/Terms of use**
 
@@ -61,7 +61,7 @@ The **NeMo Retriever OCR v1** model is designed for high-accuracy and high-speed
 
 ### Release Date
 
-10/23/2025 via https://huggingface.co/nvidia/nemoretriever-ocr-v1
+10/23/2025 via https://huggingface.co/nvidia/nemotron-ocr-v1
 
 ### References
 
@@ -163,11 +163,11 @@ git lfs install
 ```
 - Using https
 ```
-git clone https://huggingface.co/nvidia/nemoretriever-ocr-v1
+git clone https://huggingface.co/nvidia/nemotron-ocr-v1
 ```
 - Or using ssh
 ```
-git clone git@hf.co:nvidia/nemoretriever-ocr-v1
+git clone git@hf.co:nvidia/nemotron-ocr-v1
 ```
 
 2. Installation
@@ -179,7 +179,7 @@ git clone git@hf.co:nvidia/nemoretriever-ocr-v1
 - Run the following command to install the package:
 
 ```bash
-cd nemo-retriever-ocr
+cd nemotron-ocr
 pip install hatchling
 pip install -v .
 ```
@@ -197,7 +197,7 @@ docker run --rm --gpus all nvcr.io/nvidia/pytorch:25.09-py3 nvidia-smi
 - From the repo root, bring up the service to run the example against the provided image `ocr-example-image.png`:
 
 ```bash
-docker compose run --rm nemo-retriever-ocr \
+docker compose run --rm nemotron-ocr \
   bash -lc "python example.py ocr-example-input-1.png --merge-level paragraph"
 ```
 
@@ -212,7 +212,7 @@ Output is saved next to your input image as `<name>-annotated.<ext>` on the host
 3. Run the model using the following code:
 
 ```python
-from nemo_retriever_ocr.inference.pipeline import NemoRetrieverOCR
+from nemotron_ocr.inference.pipeline import NemoRetrieverOCR
 
 ocr = NemoRetrieverOCR()
 
@@ -247,7 +247,7 @@ This AI model can be embedded as an Application Programming Interface (API) call
 
 ## Model Version(s):
 
-* `nemoretriever-ocr-v1`
+* `nemotron-ocr-v1`
 
 ## **Training and Evaluation Datasets:**
 

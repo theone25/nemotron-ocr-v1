@@ -1,7 +1,7 @@
 [workspace]
 authors = ["Charles Blackmon-Luca <20627856+charlesbluca@users.noreply.github.com>"]
 channels = ["conda-forge", "nvidia"]
-name = "nemo-retriever-ocr"
+name = "nemotron-ocr"
 platforms = ["linux-64"]
 version = "0.1.0"
 

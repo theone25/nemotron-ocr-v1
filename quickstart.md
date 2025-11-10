@@ -14,25 +14,25 @@ Create pixi environment and enter activated shell:
 pixi s
 ```
 
-Create a virtualenv and install nemo-retriever-ocr into it via `uv`:
+Create a virtualenv and install nemotron-ocr into it via `uv`:
 
 ```bash
 uv venv \
-&& uv pip install -e ./nemo-retriever-ocr -v
+&& uv pip install -e ./nemotron-ocr -v
 ```
 
 Assert that OCR inference libraries can now be imported successfully:
 
 ```bash
-uv run python -c "import nemo_retriever_ocr; import nemo_retriever_ocr_cpp"
+uv run python -c "import nemotron_ocr; import nemotron_ocr_cpp"
 ```
 
 ## Usage
 
-`nemo_retriever_ocr.inference.pipeline.NemoRetrieverOCR` is the main entry point for performing OCR inference; it can be used to iterate over predictions for a given input image:
+`nemotron_ocr.inference.pipeline.NemoRetrieverOCR` is the main entry point for performing OCR inference; it can be used to iterate over predictions for a given input image:
 
 ```python
-from nemo_retriever_ocr.inference.pipeline import NemoRetrieverOCR
+from nemotron_ocr.inference.pipeline import NemoRetrieverOCR
 
 ocr = NemoRetrieverOCR()
 
