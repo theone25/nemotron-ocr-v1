@@ -1,8 +1,8 @@
 [project]
 name = "nemotron-ocr"
 version = "1.0.0"
-description = "NeMo Retriever OCR"
-authors = [{ name = "NVIDIA NeMo Retriever" }]
+description = "Nemoton OCR"
+authors = [{ name = "NVIDIA Nemotron" }]
 requires-python = ">=3.12,<3.13"
 dependencies = [
     "pandas>=2.3.3",
