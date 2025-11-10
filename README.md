@@ -212,9 +212,9 @@ Output is saved next to your input image as `<name>-annotated.<ext>` on the host
 3. Run the model using the following code:
 
 ```python
-from nemotron_ocr.inference.pipeline import NemoRetrieverOCR
+from nemotron_ocr.inference.pipeline import NemotronOCR
 
-ocr = NemoRetrieverOCR()
+ocr = NemotronOCR()
 
 predictions = ocr("ocr-example-input-1.png")
 
