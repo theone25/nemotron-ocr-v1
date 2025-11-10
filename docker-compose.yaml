@@ -1,5 +1,5 @@
 services:
-  nemo-retriever-ocr:
+  nemotron-ocr:
     build:
       context: .
       dockerfile: Dockerfile

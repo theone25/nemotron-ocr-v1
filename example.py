@@ -4,7 +4,7 @@
 
 import argparse
 
-from nemo_retriever_ocr.inference.pipeline import NemoRetrieverOCR
+from nemotron_ocr.inference.pipeline import NemoRetrieverOCR
 
 
 def main(image_path, merge_level, no_visualize, model_dir):
