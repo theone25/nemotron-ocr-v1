@@ -29,12 +29,12 @@ uv run python -c "import nemotron_ocr; import nemotron_ocr_cpp"
 
 ## Usage
 
-`nemotron_ocr.inference.pipeline.NemoRetrieverOCR` is the main entry point for performing OCR inference; it can be used to iterate over predictions for a given input image:
+`nemotron_ocr.inference.pipeline.NemotronOCR` is the main entry point for performing OCR inference; it can be used to iterate over predictions for a given input image:
 
 ```python
-from nemotron_ocr.inference.pipeline import NemoRetrieverOCR
+from nemotron_ocr.inference.pipeline import NemotronOCR
 
-ocr = NemoRetrieverOCR()
+ocr = NemotronOCR()
 
 predictions = ocr("ocr-example-input-1.png")
 

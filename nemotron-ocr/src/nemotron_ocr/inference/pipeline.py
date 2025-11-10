@@ -37,7 +37,7 @@ MERGE_LEVELS = {"word", "sentence", "paragraph"}
 DEFAULT_MERGE_LEVEL = "paragraph"
 
 
-class NemoRetrieverOCR:
+class NemotronOCR:
     """
     A high-level pipeline for performing OCR on images.
     """

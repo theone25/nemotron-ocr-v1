@@ -4,11 +4,11 @@
 
 import argparse
 
-from nemotron_ocr.inference.pipeline import NemoRetrieverOCR
+from nemotron_ocr.inference.pipeline import NemotronOCR
 
 
 def main(image_path, merge_level, no_visualize, model_dir):
-    ocr_pipeline = NemoRetrieverOCR()
+    ocr_pipeline = NemotronOCR()
 
     predictions = ocr_pipeline(image_path, merge_level=merge_level, visualize=not no_visualize)
 
