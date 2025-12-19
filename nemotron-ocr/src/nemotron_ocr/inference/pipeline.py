@@ -6,6 +6,7 @@ import io
 import json
 import os
 from pathlib import Path
+from typing import Optional
 
 import numpy as np
 import torch
@@ -20,6 +21,7 @@ from nemotron_ocr.inference.post_processing.data.text_region import TextBlock
 from nemotron_ocr.inference.post_processing.quad_rectify import QuadRectify
 from nemotron_ocr.inference.post_processing.research_ops import parse_relational_results, reorder_boxes
 from nemotron_ocr.inference.pre_processing import interpolate_and_pad, pad_to_square
+from nemotron_ocr.inference.weight_downloader import ensure_weights_available
 from nemotron_ocr_cpp import quad_non_maximal_suppression, region_counts_to_indices, rrect_to_quads
 from PIL import Image, ImageDraw, ImageFont
 from torch import amp
@@ -40,10 +42,46 @@ DEFAULT_MERGE_LEVEL = "paragraph"
 class NemotronOCR:
     """
     A high-level pipeline for performing OCR on images.
+    
+    Model weights are automatically downloaded from Hugging Face Hub
+    (nvidia/nemotron-ocr-v1) if not found locally.
+    
+    Args:
+        model_dir: Path to directory containing model checkpoints.
+                   If None, weights are downloaded to HuggingFace cache.
+                   If provided path exists and contains weights, uses them directly.
+                   If provided path doesn't have weights, downloads to HF cache.
+        hf_token: Hugging Face authentication token (optional).
+        force_download: If True, re-download weights even if they exist.
     """
 
-    def __init__(self, model_dir="./checkpoints"):
-        self._model_dir = Path(model_dir)
+    def __init__(
+        self,
+        model_dir: Optional[str] = None,
+        hf_token: Optional[str] = None,
+        force_download: bool = False,
+    ):
+        # Resolve model directory - download from HuggingFace if needed
+        if model_dir is not None:
+            local_path = Path(model_dir)
+            # Check if the provided path has all required files
+            required_files = ["detector.pth", "recognizer.pth", "relational.pth", "charset.txt"]
+            if all((local_path / f).is_file() for f in required_files) and not force_download:
+                self._model_dir = local_path
+            else:
+                # Download from HuggingFace
+                self._model_dir = ensure_weights_available(
+                    model_dir=local_path,
+                    force_download=force_download,
+                    token=hf_token,
+                )
+        else:
+            # No model_dir specified - download to HuggingFace cache
+            self._model_dir = ensure_weights_available(
+                model_dir=None,
+                force_download=force_download,
+                token=hf_token,
+            )
 
         self._load_models()
         self._load_charset()
@@ -52,10 +90,14 @@ class NemotronOCR:
     def _load_models(self):
         """Loads all necessary models into memory."""
         self.detector = FOTSDetector(coordinate_mode="RBOX", backbone="regnet_y_8gf", verbose=False)
-        self.detector.load_state_dict(torch.load(self._model_dir / "detector.pth"), strict=True)
+        self.detector.load_state_dict(
+            torch.load(self._model_dir / "detector.pth", weights_only=True), strict=True
+        )
 
         self.recognizer = TransformerRecognizer(nic=self.detector.num_features[-1], num_tokens=858, max_width=32)
-        self.recognizer.load_state_dict(torch.load(self._model_dir / "recognizer.pth"), strict=True)
+        self.recognizer.load_state_dict(
+            torch.load(self._model_dir / "recognizer.pth", weights_only=True), strict=True
+        )
 
         self.relational = GlobalRelationalModel(
             num_input_channels=self.detector.num_features,
@@ -64,7 +106,9 @@ class NemotronOCR:
             k=16,
             num_layers=4,
         )
-        self.relational.load_state_dict(torch.load(self._model_dir / "relational.pth"), strict=True)
+        self.relational.load_state_dict(
+            torch.load(self._model_dir / "relational.pth", weights_only=True), strict=True
+        )
 
         for model in (self.detector, self.recognizer, self.relational):
             model = model.cuda()
