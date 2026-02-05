@@ -181,29 +181,17 @@ class NemotronOCR:
             e2e_det_conf = torch.sigmoid(det_conf)
             e2e_det_coords = rrect_to_quads(det_rboxes.float(), DETECTOR_DOWNSAMPLE)
 
-            # FIXME: quad_non_maximal_suppression fails with batch size > 1
-            all_quads = []
-            all_confidence = []
-            all_region_counts = []
+            quads, confidence, region_counts = quad_non_maximal_suppression(
+                e2e_det_coords[idx].unsqueeze(0),
+                e2e_det_conf[idx].unsqueeze(0),
+                prob_threshold=NMS_PROB_THRESHOLD,
+                iou_threshold=NMS_IOU_THRESHOLD,
+                kernel_height=2,
+                kernel_width=3,
+                max_regions=NMS_MAX_REGIONS,
+                verbose=False,
+            )[:3]
 
-            for idx in range(e2e_det_coords.shape[0]):
-                quads, confidence, region_counts = quad_non_maximal_suppression(
-                    e2e_det_coords[idx].unsqueeze(0),
-                    e2e_det_conf[idx].unsqueeze(0),
-                    prob_threshold=NMS_PROB_THRESHOLD,
-                    iou_threshold=NMS_IOU_THRESHOLD,
-                    kernel_height=2,
-                    kernel_width=3,
-                    max_regions=NMS_MAX_REGIONS,
-                    verbose=False,
-                )[:3]
-                all_quads.append(quads)
-                all_confidence.append(confidence)
-                all_region_counts.append(region_counts)
-
-            quads = torch.cat(all_quads, dim=0)
-            confidence = torch.cat(all_confidence, dim=0)
-            region_counts = torch.cat(all_region_counts, dim=0)
 
         if quads.shape[0] == 0:
             rec_rectified_quads = torch.empty(0, 128, 8, 32, dtype=torch.float32, device=padded_image.device)
