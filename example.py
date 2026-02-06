@@ -8,8 +8,7 @@ from nemotron_ocr.inference.pipeline import NemotronOCR
 
 
 def main(image_path, merge_level, no_visualize, model_dir):
-    # model_dir can be None to use HuggingFace cache, or a path to local checkpoints
-    ocr_pipeline = NemotronOCR(model_dir=model_dir if model_dir else None)
+    ocr_pipeline = NemotronOCR(model_dir=model_dir)
 
     predictions = ocr_pipeline(image_path, merge_level=merge_level, visualize=not no_visualize)
 

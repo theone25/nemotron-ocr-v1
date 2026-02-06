@@ -21,7 +21,7 @@ from nemotron_ocr.inference.post_processing.data.text_region import TextBlock
 from nemotron_ocr.inference.post_processing.quad_rectify import QuadRectify
 from nemotron_ocr.inference.post_processing.research_ops import parse_relational_results, reorder_boxes
 from nemotron_ocr.inference.pre_processing import interpolate_and_pad, pad_to_square
-from nemotron_ocr.inference.weight_downloader import ensure_weights_available
+from huggingface_hub import hf_hub_download
 from nemotron_ocr_cpp import quad_non_maximal_suppression, region_counts_to_indices, rrect_to_quads
 from PIL import Image, ImageDraw, ImageFont
 from torch import amp
@@ -39,53 +39,45 @@ MERGE_LEVELS = {"word", "sentence", "paragraph"}
 DEFAULT_MERGE_LEVEL = "paragraph"
 
 
+# HuggingFace repository for downloading model weights
+HF_REPO_ID = "nvidia/nemotron-ocr-v1"
+CHECKPOINT_FILES = ["detector.pth", "recognizer.pth", "relational.pth", "charset.txt"]
+
+
 class NemotronOCR:
     """
     A high-level pipeline for performing OCR on images.
-    
+
     Model weights are automatically downloaded from Hugging Face Hub
     (nvidia/nemotron-ocr-v1) if not found locally.
-    
-    Args:
-        model_dir: Path to directory containing model checkpoints.
-                   If None, weights are downloaded to HuggingFace cache.
-                   If provided path exists and contains weights, uses them directly.
-                   If provided path doesn't have weights, downloads to HF cache.
-        hf_token: Hugging Face authentication token (optional).
-        force_download: If True, re-download weights even if they exist.
     """
 
-    def __init__(
-        self,
-        model_dir: Optional[str] = None,
-        hf_token: Optional[str] = None,
-        force_download: bool = False,
-    ):
-        # Resolve model directory - download from HuggingFace if needed
+    def __init__(self, model_dir: Optional[str] = None):
+        # If model_dir is provided and contains all required files, use it directly
         if model_dir is not None:
             local_path = Path(model_dir)
-            # Check if the provided path has all required files
-            required_files = ["detector.pth", "recognizer.pth", "relational.pth", "charset.txt"]
-            if all((local_path / f).is_file() for f in required_files) and not force_download:
+            if all((local_path / f).is_file() for f in CHECKPOINT_FILES):
                 self._model_dir = local_path
             else:
-                # Download from HuggingFace
-                self._model_dir = ensure_weights_available(
-                    model_dir=local_path,
-                    force_download=force_download,
-                    token=hf_token,
-                )
+                self._model_dir = self._download_checkpoints()
         else:
-            # No model_dir specified - download to HuggingFace cache
-            self._model_dir = ensure_weights_available(
-                model_dir=None,
-                force_download=force_download,
-                token=hf_token,
-            )
+            self._model_dir = self._download_checkpoints()
 
         self._load_models()
         self._load_charset()
         self._initialize_processors()
+
+    @staticmethod
+    def _download_checkpoints() -> Path:
+        """Download model checkpoints from HuggingFace Hub (cached locally after first download)."""
+        downloaded_path = None
+        for filename in CHECKPOINT_FILES:
+            downloaded_path = hf_hub_download(
+                repo_id=HF_REPO_ID,
+                filename=f"checkpoints/{filename}",
+            )
+        # All checkpoint files are in the same directory
+        return Path(downloaded_path).parent
 
     def _load_models(self):
         """Loads all necessary models into memory."""
