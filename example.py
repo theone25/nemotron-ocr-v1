@@ -8,7 +8,7 @@ from nemotron_ocr.inference.pipeline import NemotronOCR
 
 
 def main(image_path, merge_level, no_visualize, model_dir):
-    ocr_pipeline = NemotronOCR()
+    ocr_pipeline = NemotronOCR(model_dir=model_dir)
 
     predictions = ocr_pipeline(image_path, merge_level=merge_level, visualize=not no_visualize)
 
