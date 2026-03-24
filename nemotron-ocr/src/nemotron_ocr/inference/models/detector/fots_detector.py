@@ -257,7 +257,7 @@ class output(nn.Module):
             offsets = offsets.permute(0, 2, 3, 1).contiguous()
             offsets = offsets.reshape(*offsets.shape[:-1], 4, 2)
         else:
-            offsets = None
+            offsets = torch.zeros(0).cuda()
 
         if self.do_rbox():
             rboxes = preds[:, self.slices["rbox_coord"]]
@@ -269,7 +269,7 @@ class output(nn.Module):
             rboxes = torch.cat((rboxes, rot), dim=1)
             rboxes = rboxes.permute(0, 2, 3, 1).contiguous()
         else:
-            rboxes = None
+            rboxes = torch.zeros(0).cuda()
 
         return conf, offsets, rboxes, x
 
@@ -344,9 +344,8 @@ class FOTSDetector(nn.Module):
         self, x: torch.Tensor
     ) -> Tuple[
         torch.Tensor,
-        Optional[torch.Tensor],
-        Optional[torch.Tensor],
-        List[torch.Tensor],
+        torch.Tensor,
+        torch.Tensor,
         List[torch.Tensor],
     ]:
         x = (x - self.input_mean) / self.input_std
@@ -354,6 +353,6 @@ class FOTSDetector(nn.Module):
 
         mg = self.merge(feats)
 
-        main_op = self.output(mg)
+        conf, offsets, rboxes, feature_map = self.output(mg)
 
-        return main_op
+        return conf, offsets, rboxes, feature_map

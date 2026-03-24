@@ -3,14 +3,20 @@
 # SPDX-License-Identifier: Apache-2.0
 
 import argparse
-
+import time
 from nemotron_ocr.inference.pipeline import NemotronOCR
 
 
-def main(image_path, merge_level, no_visualize, model_dir):
-    ocr_pipeline = NemotronOCR(model_dir=model_dir)
+def main(image_path, merge_level, no_visualize, model_dir, use_trt):
+    print(f"Initializing NemotronOCR with {'TensorRT' if use_trt else 'PyTorch'} backend...")
+    start_init = time.perf_counter()
+    ocr_pipeline = NemotronOCR(model_dir=model_dir, use_trt=use_trt)
+    print(f"Initialization took {time.perf_counter() - start_init:.2f} seconds.")
 
+    print(f"Processing image: {image_path}")
+    start_proc = time.perf_counter()
     predictions = ocr_pipeline(image_path, merge_level=merge_level, visualize=not no_visualize)
+    print(f"Inference took {time.perf_counter() - start_proc:.2f} seconds.")
 
     print(f"Found {len(predictions)} text regions.")
 
@@ -32,6 +38,13 @@ if __name__ == "__main__":
         help="Path to the model checkpoints.",
         default="./checkpoints",
     )
+    parser.add_argument(
+        "--engine",
+        type=str,
+        choices=["trt", "pytorch"],
+        default="trt",
+        help="Inference engine to use (trt, pytorch).",
+    )
     args = parser.parse_args()
 
     main(
@@ -39,4 +52,5 @@ if __name__ == "__main__":
         merge_level=args.merge_level,
         no_visualize=args.no_visualize,
         model_dir=args.model_dir,
+        use_trt=(args.engine == "trt"),
     )

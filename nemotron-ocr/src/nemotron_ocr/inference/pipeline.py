@@ -14,6 +14,7 @@ import torch.nn.functional as F
 from nemotron_ocr.inference.encoders.recognizer_encoder import RecognitionTargetEncoder
 from nemotron_ocr.inference.encoders.relational_encoder import RelationalTargetEncoder
 from nemotron_ocr.inference.models.detector.fots_detector import FOTSDetector
+
 from nemotron_ocr.inference.models.recognizer import TransformerRecognizer
 from nemotron_ocr.inference.models.relational import GlobalRelationalModel
 from nemotron_ocr.inference.post_processing.indirect_grid_sample import IndirectGridSample
@@ -27,6 +28,10 @@ from PIL import Image, ImageDraw, ImageFont
 from torch import amp
 from torchvision.io import read_image, decode_image
 from torchvision.transforms.functional import convert_image_dtype
+
+# added functions that will be used for trt engine building and inference
+from nemotron_ocr.inference.backends.trt_standalone_backend import DetectorStandaloneTRT
+from nemotron_ocr.inference.backends.trt_builder import build_engine, export_onnx
 
 PAD_COLOR = torch.tensor([0.485, 0.456, 0.406], dtype=torch.float16)
 INFER_LENGTH = 1024
@@ -51,8 +56,9 @@ class NemotronOCR:
     Model weights are automatically downloaded from Hugging Face Hub
     (nvidia/nemotron-ocr-v1) if not found locally.
     """
-
-    def __init__(self, model_dir: Optional[str] = None):
+    # added use_trt parameter to control whether to use trt engine or not
+    def __init__(self, model_dir: Optional[str] = None, use_trt: bool = True):
+        self.use_trt = use_trt
         # If model_dir is provided and contains all required files, use it directly
         if model_dir is not None:
             local_path = Path(model_dir)
@@ -79,12 +85,37 @@ class NemotronOCR:
         # All checkpoint files are in the same directory
         return Path(downloaded_path).parent
 
+    # added use_trt parameter to control whether to use trt engine or not
+    # added export_onnx function to export onnx model from pytorch model
     def _load_models(self):
         """Loads all necessary models into memory."""
-        self.detector = FOTSDetector(coordinate_mode="RBOX", backbone="regnet_y_8gf", verbose=False)
-        self.detector.load_state_dict(
-            torch.load(self._model_dir / "detector.pth", weights_only=True), strict=True
-        )
+        engine_path = self._model_dir / "detector.engine"
+        onnx_path = self._model_dir / "detector.onnx"
+        pth_path = self._model_dir / "detector.pth"
+        
+        # Automatic engine building and caching
+        if self.use_trt and not engine_path.exists():
+            if not onnx_path.exists() and pth_path.exists():
+                print(f"ONNX model not found at {onnx_path}. Exporting from {pth_path}...")
+                temp_detector = FOTSDetector(coordinate_mode="RBOX", backbone="regnet_y_8gf", verbose=False).cuda()
+                temp_detector.load_state_dict(torch.load(pth_path, weights_only=True), strict=True)
+                export_onnx(temp_detector, str(onnx_path))
+                del temp_detector
+                torch.cuda.empty_cache()
+
+            if onnx_path.exists():
+                print(f"TensorRT engine not found at {engine_path}. Building from {onnx_path}...")
+                build_engine(str(onnx_path), str(engine_path))
+            
+        if self.use_trt and engine_path.exists():
+            print(f"Loading TensorRT engine from {engine_path}")
+            self.detector = DetectorStandaloneTRT(str(engine_path))
+        else:
+            print("Loading PyTorch detector model")
+            self.detector = FOTSDetector(coordinate_mode="RBOX", backbone="regnet_y_8gf", verbose=False)
+            self.detector.load_state_dict(
+                torch.load(pth_path, weights_only=True), strict=True
+            )
 
         self.recognizer = TransformerRecognizer(nic=self.detector.num_features[-1], num_tokens=858, max_width=32)
         self.recognizer.load_state_dict(
@@ -103,6 +134,9 @@ class NemotronOCR:
         )
 
         for model in (self.detector, self.recognizer, self.relational):
+            # if trt engine is used, skip moving model to cuda
+            if hasattr(model, 'backend'):
+                 continue
             model = model.cuda()
             model.eval()
             model.inference_mode = True

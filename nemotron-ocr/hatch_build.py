@@ -49,6 +49,11 @@ class CustomBuildHook(BuildHookInterface):
         env = os.environ.copy()
         # Ensure the extension actually builds during package build
         env.setdefault("BUILD_CPP_EXTENSION", "1")
+        # Keep extension builds conservative by default to avoid OOM-killed
+        # C++/CUDA compiler frontends on memory-constrained machines.
+        env.setdefault("MAX_JOBS", "1")
+        env.setdefault("NEMOTRON_OCR_MAX_JOBS", env["MAX_JOBS"])
+        env.setdefault("NEMOTRON_OCR_USE_NINJA", "0")
 
         # Allow users to force rebuild or skip if up-to-date
         force_rebuild = env.get("BUILD_CPP_FORCE", "0") == "1"
@@ -67,5 +72,3 @@ class CustomBuildHook(BuildHookInterface):
             env=env,
             check=True,
         )
-
-

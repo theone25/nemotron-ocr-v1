@@ -11,6 +11,47 @@ from glob import glob
 
 from pathlib import Path
 
+
+def _get_opt_flag(env_name: str, default_level: str) -> str:
+    """Return a validated optimization flag for the requested compiler."""
+    value = os.environ.get(env_name, default_level).strip()
+    if value.startswith("-O") and value[2:].isdigit():
+        return value
+    if value.isdigit():
+        return f"-O{value}"
+    return f"-O{default_level}"
+
+
+def _get_nvcc_opt_flag() -> str:
+    """Return a validated NVCC optimization flag.
+
+    Lowering NVCC optimization helps avoid frontend OOMs on large Torch/CUDA
+    translation units, especially on newer architectures like sm_120.
+    """
+    return _get_opt_flag("NEMOTRON_OCR_NVCC_OPT_LEVEL", "1")
+
+
+def _get_cxx_opt_flag() -> str:
+    """Return a validated host compiler optimization flag."""
+    return _get_opt_flag("NEMOTRON_OCR_CXX_OPT_LEVEL", "2")
+
+
+def _get_max_jobs() -> int:
+    """Return the requested extension build parallelism."""
+    raw = os.environ.get("NEMOTRON_OCR_MAX_JOBS") or os.environ.get("MAX_JOBS") or "1"
+    try:
+        return max(1, int(raw))
+    except ValueError:
+        return 1
+
+
+def _get_bool_env(name: str, default: bool) -> bool:
+    value = os.environ.get(name)
+    if value is None:
+        return default
+    return value.strip().lower() in {"1", "true", "yes", "on"}
+
+
 def _parse_arch_list(arch_list: str) -> list[str]:
     """Parse TORCH_CUDA_ARCH_LIST-formatted string into nvcc -gencode flags.
 
@@ -69,7 +110,8 @@ includes = [
 
 libs = []
 
-common_args = ["-std=c++17"]
+cxx_common_args = ["-std=c++17"]
+nvcc_common_args = ["-std=c++17"]
 gcc_args = ["-fopenmp", "-DOMP_NESTED=true"]
 cuda_args = []
 
@@ -83,14 +125,16 @@ files = [f for f in files if "trove/tests" not in f]
 # debug=True
 debug = False
 if debug:
-    common_args += ["-g", "-O0"]
+    cxx_common_args += ["-g", "-O0"]
+    nvcc_common_args += ["-g", "-O0"]
     cuda_args += ["-G"]
 else:
-    common_args += ["-O3", "-DNDEBUG"]
+    cxx_common_args += [_get_cxx_opt_flag(), "-DNDEBUG"]
+    nvcc_common_args += [_get_nvcc_opt_flag(), "-DNDEBUG"]
 
 compile_args = {
-    "cxx": common_args + gcc_args + includes,
-    "nvcc": common_args + cuda_args + includes + cuda_architectures,
+    "cxx": cxx_common_args + gcc_args + includes,
+    "nvcc": nvcc_common_args + cuda_args + includes + cuda_architectures,
 }
 
 
@@ -99,8 +143,16 @@ def build() -> None:
         print("Environment variable BUILD_CPP_EXTENSION=1 not set. Skipping build.")
         sys.exit(0)
 
+    max_jobs = _get_max_jobs()
+    os.environ["MAX_JOBS"] = str(max_jobs)
+    use_ninja = _get_bool_env("NEMOTRON_OCR_USE_NINJA", False)
+
     from setuptools import Distribution
+    import torch.utils.cpp_extension
     from torch.utils.cpp_extension import CUDAExtension, BuildExtension
+
+    # Relax CUDA version check for 13.x compatibility
+    torch.utils.cpp_extension._check_cuda_version = lambda x, y: None
 
     ext_modules = [
         CUDAExtension(
@@ -111,11 +163,22 @@ def build() -> None:
         )
     ]
 
+    print(
+        "Building _nemotron_ocr_cpp with NVCC flags:",
+        " ".join(compile_args["nvcc"]),
+        flush=True,
+    )
+    print(
+        f"Building _nemotron_ocr_cpp with MAX_JOBS={max_jobs} and use_ninja={use_ninja}",
+        flush=True,
+    )
+
     distribution = Distribution({"name": "nemotron_ocr_cpp", "ext_modules": ext_modules})
 
-    build_ext = BuildExtension.with_options(parallel=False)
+    build_ext = BuildExtension.with_options(use_ninja=use_ninja)
     cmd = build_ext(distribution)
     cmd.ensure_finalized()
+    cmd.parallel = max_jobs
     cmd.run()
 
     # Copy built extensions back to the project
