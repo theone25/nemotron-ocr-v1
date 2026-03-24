@@ -184,6 +184,19 @@ pip install hatchling
 pip install -v .
 ```
 
+##### With pip on Jetson
+
+- Create and activate a Python 3.12 environment (optional)
+
+- Run the following command to install the package:
+
+```bash
+export CUDA_HOME=/usr/local/cuda
+cd nemotron-ocr
+pip install hatchling
+ARCH=arm64 BUILD_CPP_FORCE=1 NEMOTRON_OCR_MAX_JOBS=2 NEMOTRON_OCR_USE_NINJA=0 pip install -v . --no-build-isolation
+```
+
 ##### With docker
 
 Run the example end-to-end without installing anything on the host (besides Docker, docker compose, and NVIDIA Container Toolkit):
